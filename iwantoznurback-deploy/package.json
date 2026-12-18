@@ -1,0 +1,29 @@
+{
+  "name": "homeward",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A single-page globe that follows a journey and counts down to the return.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "test": "node --experimental-sqlite tests/api.test.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist",
+    "db:create": "wrangler d1 create iwantoznurback",
+    "db:migrate": "wrangler d1 migrations apply iwantoznurback --remote",
+    "db:migrate:local": "wrangler d1 migrations apply iwantoznurback --local",
+    "db:backup": "wrangler d1 export iwantoznurback --remote --output=backup/subscribers.sql",
+    "dev:full": "npm run build && wrangler pages dev dist"
+  },
+  "dependencies": {
+    "three": "^0.170.0"
+  },
+  "devDependencies": {
+    "vite": "^6.4.6",
+    "wrangler": "^4.176.0"
+  }
+}

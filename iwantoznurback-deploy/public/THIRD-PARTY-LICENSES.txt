@@ -1,0 +1,51 @@
+Homeward uses the following third-party work.
+
+three.js (https://threejs.org)
+Copyright (c) 2010-2024 three.js authors. MIT License.
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and
+associated documentation files (the "Software"), to deal in the Software without restriction,
+including without limitation the rights to use, copy, modify, merge, publish, distribute,
+sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions: The above copyright notice and this
+permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT
+NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM,
+DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+Manrope typeface (https://github.com/sharanda/manrope)
+Copyright 2018 The Manrope Project Authors. SIL Open Font License 1.1 (https://openfontlicense.org).
+
+Earth imagery
+NASA Visible Earth (https://visibleearth.nasa.gov): Blue Marble land surface, bathymetry,
+topography, clouds, and Earth's City Lights. NASA imagery is in the public domain.
+
+Moon imagery
+NASA Lunar Reconnaissance Orbiter, public domain (via the three.js examples).
+
+Weather
+Weather data by Open-Meteo.com (https://open-meteo.com), licensed CC BY 4.0.
+
+The Milky Way
+ESA/Gaia/DPAC, Gaia Early Data Release 3 colour map of the sky
+(https://www.esa.int/ESA_Multimedia/Images/2020/12/The_colour_of_the_sky_from_Gaia_s_Early_Data_Release_3),
+licensed CC BY-SA 3.0 IGO (https://creativecommons.org/licenses/by-sa/3.0/igo/). Changes made
+for this site: darkened, noise reduced, colour reduced, resized. The changed images
+(milkyway-4k.jpg, milkyway-6k.jpg) are offered under the same licence.
+
+Star positions, brightness and colour
+The Hipparcos Catalogue, ESA 1997, via d3-celestial (https://github.com/ofrohn/d3-celestial),
+Copyright (c) 2015 Olaf Frohn, BSD 3-Clause License. Redistribution and use in source and binary
+forms, with or without modification, are permitted provided that the following conditions are met:
+1. Redistributions of source code must retain the above copyright notice, this list of conditions
+and the following disclaimer. 2. Redistributions in binary form must reproduce the above copyright
+notice, this list of conditions and the following disclaimer in the documentation and/or other
+materials provided with the distribution. 3. Neither the name of the copyright holder nor the names
+of its contributors may be used to endorse or promote products derived from this software without
+specific prior written permission. THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND
+CONTRIBUTORS "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO
+EVENT SHALL THE COPYRIGHT HOLDER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, ARISING
+IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.

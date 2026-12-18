@@ -1,0 +1,13 @@
+# Cloudflare settings for the site. `name` is your Cloudflare Pages project name.
+# Nothing in this file is secret; passwords and keys are set in the Cloudflare dashboard (see README).
+name = "iwantoznurback"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-12-01"
+
+# The database of people who asked for the arrival email (see README, "Arrival email").
+# Replace database_id with the id printed by:  npx wrangler d1 create iwantoznurback
+[[d1_databases]]
+binding = "DB"
+database_name = "iwantoznurback"
+database_id = "1ca6e4fd-66b8-4a1c-9bac-f9734207ab03"
+migrations_dir = "migrations"

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>I want Oznur back</title>
+    <meta name="description" content="Follow Öznur’s journey and count down to her flight home." />
+    <!-- Keeps the page out of search engines (public/_headers sends the same instruction).
+         Remove both if you want the site to be found. -->
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#000103" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+    <!-- Link previews. %SITE_URL% is filled in at build time from VITE_SITE_URL (see README). -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="I want Oznur back" />
+    <meta property="og:title" content="I want Oznur back" />
+    <meta property="og:description" content="Follow Öznur’s journey and count down to her flight home." />
+    <meta property="og:url" content="%SITE_URL%/" />
+    <meta property="og:image" content="%SITE_URL%/og.jpg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="The Earth from space beside a large countdown." />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="preload" href="/src/assets/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+  </head>
+  <body class="is-loading">
+    <canvas id="globe" aria-label="Interactive globe showing Öznur’s journey"></canvas>
+    <div id="places" class="places" aria-hidden="true"></div>
+    <div class="grade" aria-hidden="true"></div>
+    <div class="veil" id="veil" aria-hidden="true" hidden></div>
+
+    <div class="loader" id="loader" role="status">
+      <p id="loaderText">Loading</p>
+      <span class="loader-bar"><i id="loaderFill"></i></span>
+    </div>
+
+    <div class="ui">
+      <header class="top">
+        <button class="whereabouts" id="whereabouts" type="button" title="Turn the globe back to this place">
+          <span class="beacon" aria-hidden="true"></span>
+          <span class="whereabouts-text">
+            <span class="whereabouts-line" id="whereLine"></span>
+            <span class="whereabouts-sub" id="whereArea"></span>
+            <span class="whereabouts-sub" id="whereTime"></span>
+            <span class="whereabouts-sub weather" id="weather" hidden></span>
+          </span>
+        </button>
+
+        <div class="side">
+          <div class="langs" id="langs" role="group" aria-label="Language">
+            <button class="lang is-active" type="button" data-lang="en" lang="en" title="English">EN</button>
+            <button class="lang" type="button" data-lang="tr" lang="tr" title="Türkçe">TR</button>
+            <button class="lang" type="button" data-lang="es" lang="es" title="Español">ES</button>
+          </div>
+          <div class="trip" id="trip" hidden>
+            <span id="tripText"></span>
+            <span class="trip-track" aria-hidden="true"><i id="tripFill"></i></span>
+          </div>
+        </div>
+      </header>
+
+      <div class="bottom">
+        <section class="count" id="count" role="timer" aria-live="off">
+          <p class="count-lead" id="countLead"></p>
+          <p class="count-big"><span class="count-num" id="countNum"></span><span class="count-unit" id="countUnit"></span></p>
+          <p class="count-rest" id="countRest"></p>
+          <p class="count-when" id="countWhen"></p>
+        </section>
+
+        <nav class="moments" id="momentsNav" aria-label="Countdowns">
+          <ol id="moments"></ol>
+        </nav>
+        <p class="hint" id="hint" aria-hidden="true"></p>
+
+        <div class="notify" id="notify" hidden>
+          <button class="notify-open" id="notifyOpen" type="button"></button>
+          <form class="notify-form" id="notifyForm" novalidate hidden>
+            <label class="visually-hidden" id="notifyLabel" for="notifyEmail"></label>
+            <input id="notifyEmail" name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="off" required />
+            <input class="notify-trap" name="website" type="text" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <button id="notifySend" type="submit"></button>
+          </form>
+          <p class="notify-note" id="notifyNote" aria-live="polite"></p>
+        </div>
+      </div>
+    </div>
+
+    <noscript><p class="fallback">This page needs JavaScript to draw the globe.</p></noscript>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
