@@ -3,11 +3,11 @@ CREATE TABLE IF NOT EXISTS subscribers (
   id           INTEGER PRIMARY KEY AUTOINCREMENT,
   email        TEXT NOT NULL UNIQUE,          -- lower case
   lang         TEXT NOT NULL DEFAULT 'en',    -- en, tr or es: the language they subscribed in
-  status       TEXT NOT NULL DEFAULT 'pending', -- pending (not yet confirmed) or confirmed
-  token        TEXT NOT NULL UNIQUE,          -- secret in their confirm and unsubscribe links
+  status       TEXT NOT NULL DEFAULT 'pending', -- pending (awaiting owner approval), approved; legacy confirmed is not approved
+  token        TEXT NOT NULL UNIQUE,          -- secret in their unsubscribe links
   created_at   TEXT NOT NULL,
-  last_sent_at TEXT,                          -- when the confirmation email was last sent
-  confirmed_at TEXT,
+  last_sent_at TEXT,                          -- when the request acknowledgement was sent
+  confirmed_at TEXT,                         -- when the owner approved
   notified_at  TEXT                           -- when the arrival email went out; set once, never again
 );
 

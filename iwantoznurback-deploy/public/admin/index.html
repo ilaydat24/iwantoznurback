@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
-    <title>Homeward: arrival email</title>
+    <title>I want Oznur back: arrival email</title>
     <link rel="stylesheet" href="/admin/admin.css" />
   </head>
   <body>
@@ -22,8 +22,8 @@
 
       <section id="panel" hidden>
         <dl class="counts">
-          <div><dt>Confirmed</dt><dd id="confirmed">0</dd></div>
-          <div><dt>Waiting to confirm</dt><dd id="pending">0</dd></div>
+          <div><dt>Approved</dt><dd id="confirmed">0</dd></div>
+          <div><dt>Awaiting approval</dt><dd id="pending">0</dd></div>
           <div><dt>Already notified</dt><dd id="notified">0</dd></div>
         </dl>
         <p class="status" id="status"></p>
@@ -32,10 +32,11 @@
         <form id="settingsForm">
           <label for="sendAt">Send time (your local time)</label>
           <input id="sendAt" type="datetime-local" required />
+          <p>Automatic mode uses the scheduled time, not live flight data. Adjust it if the flight is delayed.</p>
           <label for="mode">How</label>
           <select id="mode">
             <option value="manual">Manual: only when I press Send now</option>
-            <option value="auto">Automatic: at the send time (needs the clock worker)</option>
+            <option value="auto">Automatic: at the scheduled send time (requires clock worker)</option>
           </select>
           <button type="submit">Save</button>
         </form>
@@ -44,6 +45,8 @@
         <form id="testForm">
           <label for="testTo">Send a test copy to</label>
           <input id="testTo" type="email" autocomplete="email" required />
+          <label for="testKind">Email template</label>
+          <select id="testKind"><option value="request">Request received</option><option value="arrival">Arrival notification</option></select>
           <label for="testLang">Language</label>
           <select id="testLang">
             <option value="en">English</option>
@@ -54,12 +57,13 @@
         </form>
 
         <h2>Send</h2>
-        <p>Sends the arrival email to everyone confirmed who has not had it. Pressing it again never sends anyone a second copy.</p>
+        <p>Sends the arrival email to everyone you approved who has not had it. Pressing it again never sends anyone a second copy.</p>
         <label class="check"><input id="sure" type="checkbox" /> The flight has landed. Send it.</label>
         <button id="sendNow" type="button" disabled>Send now</button>
 
-        <h2>Who is on the list</h2>
-        <button id="showList" type="button" class="quiet">Show addresses</button>
+        <h2>Approval list</h2>
+        <p>Approve only people who should receive the arrival email. Pending requests and old self-confirmed addresses will not receive it.</p>
+        <button id="showList" type="button" class="quiet">Show addresses / refresh</button>
         <table id="list" hidden>
           <thead><tr><th>Address</th><th>Language</th><th>Status</th><th></th></tr></thead>
           <tbody></tbody>

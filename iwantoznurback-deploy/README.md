@@ -92,8 +92,8 @@ Cloudflare Pages Functions and one SQLite (D1) database, used only by the arriva
 
 **On the server**
 
-    functions/api/subscribe.js    POST  store a pending address, send the confirmation email
-    functions/api/confirm.js      GET   the link in that email: mark confirmed, redirect to the page
+    functions/api/subscribe.js    POST  store a pending address, send the request email
+    functions/api/confirm.js      GET   retired public confirmation link; cannot approve addresses
     functions/api/unsubscribe.js  GET   link in any email: redirect to a page that asks first
                                   POST  delete the address (also serves one-click unsubscribe)
     functions/api/admin.js        GET/POST, bearer token: counts, settings, test, send, list, remove
@@ -160,7 +160,7 @@ in `index.html`, and add the same language to both emails in `config/emails.js`.
 
 ### Emails: `config/emails.js`
 
-The confirmation email and the arrival email, each in three languages, with their design.
+The request acknowledgement and the arrival email, each in three languages, with their design.
 
 ### Look: `src/style.css`, `src/globe/`
 
@@ -228,11 +228,7 @@ files in `assets/`.
 
 ## Arrival email
 
-Visitors leave an address ("Notify me upon arrival") and get one email when the flight home
-lands. An address is stored as pending and sent a confirmation link; only confirmed
-addresses get the arrival email; every email has a link that deletes the address. Nobody can
-be sent the arrival email twice, however often Send is pressed. The list can be read only
-with the admin password.
+Visitors leave an address ("Notify me upon her arrival") and receive an acknowledgement email. Only people explicitly approved on the authenticated admin page receive the arrival notification. Both templates retain the original supplied imagery and include an unsubscribe link. Legacy self-confirmed requests must be approved again. Existing D1 tables work without migration. Email dates come from site.js and the selected arrival/send time. The scheduler does not verify the actual landing; adjust or pause it if the flight is delayed.
 
 ### One-time setup
 
@@ -246,8 +242,7 @@ with the admin password.
 
 ### On the day
 
-Open `https://your-domain.com/admin`, enter the admin password, then: send yourself a test;
-change the send time if the flight is late; tick the box and press **Send now** once it has landed.
+Open `https://iwantoznurback.com/admin/`, enter the admin password, test both templates, and use Show addresses / refresh and Approve to select recipients. Change the send time if the flight is late. In manual mode, tick the box and press **Send now** once it has landed.
 
 By default nothing goes out until you press Send now. For automatic sending at the send
 time, choose Automatic on that page and deploy the small clock in `cron/`:

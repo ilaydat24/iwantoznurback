@@ -7,7 +7,7 @@
  *           { action: 'list' }  the addresses, for the owner's eyes
  *           { action: 'remove', email }
  */
-import { DEFAULT_MODE, DEFAULT_SEND_AT, arrivalEmail, getSetting, isAdmin, json, overview, pickLang, sendArrival, sendEmail, setSetting, validEmail } from '../../server/lib.js';
+import { DEFAULT_MODE, DEFAULT_SEND_AT, arrivalEmail, confirmationEmail, getSetting, isAdmin, json, overview, pickLang, sendArrival, sendEmail, setSetting, validEmail } from '../../server/lib.js';
 
 const guard = async (request, env) => {
   if (!env.DB) return json({ ok: false, error: 'The database is not connected (binding DB).' }, 503);
@@ -46,7 +46,8 @@ export async function onRequestPost({ request, env }) {
   if (body.action === 'test') {
     if (!validEmail(body.to)) return json({ ok: false, error: 'Give a valid address to send the test to.' }, 400);
     try {
-      const mail = arrivalEmail(env, request, { lang: pickLang(body.lang), token: '0'.repeat(48) });
+      const person = { lang: pickLang(body.lang), token: '0'.repeat(48) };
+      const mail = body.kind === 'request' ? confirmationEmail(env, request, person) : arrivalEmail(env, request, person, await getSetting(db, 'send_at', DEFAULT_SEND_AT));
       await sendEmail(env, { to: body.to, ...mail, subject: `[Test] ${mail.subject}` });
     } catch (error) {
       return json({ ok: false, error: String(error.message || error) }, 502);
@@ -67,6 +68,16 @@ export async function onRequestPost({ request, env }) {
   if (body.action === 'list') {
     const rows = await db.prepare('SELECT email, lang, status, created_at, confirmed_at, notified_at FROM subscribers ORDER BY id').all();
     return json({ ok: true, subscribers: rows.results });
+  }
+
+  if (body.action === 'approve' || body.action === 'revoke') {
+    const email = String(body.email || '').trim().toLowerCase();
+    if (!validEmail(email)) return json({ ok: false, error: 'Invalid address.' }, 400);
+    const approving = body.action === 'approve';
+    const result = await db.prepare('UPDATE subscribers SET status = ?, confirmed_at = ? WHERE email = ? AND notified_at IS NULL')
+      .bind(approving ? 'approved' : 'pending', approving ? new Date().toISOString() : null, email).run();
+    if (!result.meta.changes) return json({ ok: false, error: 'Address not found or already notified.' }, 409);
+    return json({ ok: true, ...(await overview(env)) });
   }
 
   if (body.action === 'remove') {

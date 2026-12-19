@@ -72,7 +72,7 @@ $('settingsForm').addEventListener('submit', async (event) => {
 $('testForm').addEventListener('submit', async (event) => {
   event.preventDefault();
   try {
-    const data = await api('POST', { action: 'test', to: $('testTo').value, lang: $('testLang').value });
+    const data = await api('POST', { action: 'test', to: $('testTo').value, lang: $('testLang').value, kind: $('testKind').value });
     if (!data.ok) throw new Error(data.error);
     say(`Test sent to ${$('testTo').value}.`);
   } catch (error) {
@@ -96,23 +96,48 @@ $('sendNow').addEventListener('click', async () => {
 
 async function loadList() {
   const data = await api('POST', { action: 'list' });
+  if (!data.ok) throw new Error(data.error || 'Could not load addresses.');
   const body = $('list').querySelector('tbody');
   body.replaceChildren();
   for (const person of data.subscribers || []) {
     const row = document.createElement('tr');
-    for (const value of [person.email, person.lang, person.notified_at ? 'notified' : person.status]) {
+    for (const value of [person.email, person.lang, person.notified_at ? 'Notified' : person.status === 'approved' ? 'Approved' : 'Awaiting approval']) {
       const cell = document.createElement('td');
       cell.textContent = value;
       row.appendChild(cell);
     }
     const cell = document.createElement('td');
+    if (!person.notified_at) {
+      const approve = document.createElement('button');
+      approve.type = 'button';
+      approve.className = 'quiet';
+      const already = person.status === 'approved';
+      approve.textContent = already ? 'Revoke approval' : 'Approve';
+      approve.addEventListener('click', async () => {
+        approve.disabled = true;
+        try {
+          const data = await api('POST', { action: already ? 'revoke' : 'approve', email: person.email });
+          if (!data.ok) throw new Error(data.error);
+          show(data);
+          await loadList();
+          say(already ? 'Approval revoked.' : 'Approved for arrival notification.');
+        } catch (error) { say(error.message, true); approve.disabled = false; }
+      });
+      cell.appendChild(approve);
+    }
     const remove = document.createElement('button');
     remove.type = 'button';
     remove.className = 'quiet';
     remove.textContent = 'Remove';
     remove.addEventListener('click', async () => {
-      show(await api('POST', { action: 'remove', email: person.email }));
-      loadList();
+      if (!window.confirm('Remove this address permanently?')) return;
+      try {
+        const result = await api('POST', { action: 'remove', email: person.email });
+        if (!result.ok) throw new Error(result.error);
+        show(result);
+        await loadList();
+        say('Address removed.');
+      } catch (error) { say(error.message, true); }
     });
     cell.appendChild(remove);
     row.appendChild(cell);

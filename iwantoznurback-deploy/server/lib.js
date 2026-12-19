@@ -80,34 +80,36 @@ export async function sendEmail(env, { to, subject, html, text, unsubscribeUrl }
 
 export function confirmationEmail(env, request, subscriber) {
   const base = siteUrl(env, request);
-  return confirmation[pickLang(subscriber.lang)]({ confirmUrl: `${base}/api/confirm?token=${subscriber.token}` });
+  const unsubscribeUrl = `${base}/api/unsubscribe?token=${subscriber.token}`;
+  return { ...confirmation[pickLang(subscriber.lang)]({ siteUrl: base, unsubscribeUrl }), unsubscribeUrl };
 }
 
-export function arrivalEmail(env, request, subscriber) {
+export function arrivalEmail(env, request, subscriber, arrivalAt = DEFAULT_SEND_AT) {
   const base = siteUrl(env, request);
   const unsubscribeUrl = `${base}/api/unsubscribe?token=${subscriber.token}`;
-  return { ...arrival[pickLang(subscriber.lang)]({ siteUrl: base, unsubscribeUrl }), unsubscribeUrl };
+  return { ...arrival[pickLang(subscriber.lang)]({ siteUrl: base, unsubscribeUrl, arrivalAt }), unsubscribeUrl };
 }
 
 /*
- * Sends the arrival email to everyone confirmed who has not had it.
+ * Sends the arrival email to everyone explicitly approved who has not had it.
  * Each person is claimed in the database before their email is sent, so two runs at the
  * same moment, or a second press of the button, can never send anyone a second copy.
  */
 export async function sendArrival(env, request, { limit = 40 } = {}) {
   const db = env.DB;
+  const arrivalAt = await getSetting(db, 'send_at', DEFAULT_SEND_AT);
   const waiting = await db
-    .prepare("SELECT id, email, lang, token FROM subscribers WHERE status = 'confirmed' AND notified_at IS NULL ORDER BY id LIMIT ?")
+    .prepare("SELECT id, email, lang, token FROM subscribers WHERE status = 'approved' AND notified_at IS NULL ORDER BY id LIMIT ?")
     .bind(limit)
     .all();
   let sent = 0;
   const failed = [];
   for (const person of waiting.results) {
     const now = new Date().toISOString();
-    const claim = await db.prepare('UPDATE subscribers SET notified_at = ? WHERE id = ? AND notified_at IS NULL').bind(now, person.id).run();
+    const claim = await db.prepare("UPDATE subscribers SET notified_at = ? WHERE id = ? AND status = 'approved' AND notified_at IS NULL").bind(now, person.id).run();
     if (!claim.meta.changes) continue; // someone else is already sending this one
     try {
-      const mail = arrivalEmail(env, request, person);
+      const mail = arrivalEmail(env, request, person, arrivalAt);
       await sendEmail(env, { to: person.email, ...mail });
       sent++;
     } catch (error) {
@@ -115,7 +117,7 @@ export async function sendArrival(env, request, { limit = 40 } = {}) {
       failed.push(String(error.message || error).slice(0, 200));
     }
   }
-  const left = await db.prepare("SELECT COUNT(*) AS n FROM subscribers WHERE status = 'confirmed' AND notified_at IS NULL").first();
+  const left = await db.prepare("SELECT COUNT(*) AS n FROM subscribers WHERE status = 'approved' AND notified_at IS NULL").first();
   if (sent && !left.n) await setSetting(db, 'arrival_sent_at', new Date().toISOString());
   return { sent, failed, remaining: left.n };
 }
@@ -124,7 +126,7 @@ export async function overview(env) {
   const db = env.DB;
   const counts = await db
     .prepare(
-      "SELECT SUM(status = 'pending') AS pending, SUM(status = 'confirmed') AS confirmed, SUM(notified_at IS NOT NULL) AS notified FROM subscribers",
+      "SELECT SUM(status != 'approved' AND notified_at IS NULL) AS pending, SUM(status = 'approved') AS confirmed, SUM(notified_at IS NOT NULL) AS notified FROM subscribers",
     )
     .first();
   return {

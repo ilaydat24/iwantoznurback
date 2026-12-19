@@ -28,3 +28,7 @@ table { width: 100%; margin-top: 14px; border-collapse: collapse; font-size: 13p
 th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(242, 239, 232, 0.12); }
 td button { margin: 0; padding: 4px 10px; font-size: 12px; }
 [hidden] { display: none !important; }
+
+td { overflow-wrap:anywhere; }
+td button + button { margin-top:6px; }
+@media(max-width:480px){ main{padding:28px 14px 60px} .counts{gap:6px} .counts div{padding:10px} td,th{padding:8px 3px} td button{padding:5px 8px} }
