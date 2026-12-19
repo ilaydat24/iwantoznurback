@@ -1226,7 +1226,7 @@ export function createGlobe({ canvas, labelLayer, config, placeName = (loc) => l
 
     updatePlaces();
     renderer.render(scene, camera);
-    if (introDone && !isStatic) watchPerformance(dt);
+    if (introDone && !isStatic && !(coarse && document.body.classList.contains('notify-editing'))) watchPerformance(dt);
 
     // Ask for the detailed maps: at once on computers, on first zoom-in on touch devices.
     // Never during the opening: sending an 8k picture to the graphics card can hold a frame.
@@ -1241,13 +1241,21 @@ export function createGlobe({ canvas, labelLayer, config, placeName = (loc) => l
   let pausedAt = 0;
 
   let tick = 0;
+  let lastEditingFrame = 0;
   function loop() {
     raf = requestAnimationFrame(loop);
+    // Leave most of the mobile GPU budget to the keyboard and editable field.
+    // The background still drifts softly and normal frame rate returns on close.
+    const now = performance.now();
+    if (introDone && coarse && document.body.classList.contains('notify-editing')) {
+      if (now - lastEditingFrame < 100) return;
+      lastEditingFrame = now;
+    }
     // Nobody has touched the page for a while and nothing fast is happening: draw every
     // other frame. The slow drift looks the same, and the device does half the work.
     const resting = introDone && !tween && !meteor.visible && !pointers.size && clock - lastTouch > 12;
     if (resting && tick++ % 2) return;
-    frame((performance.now() - t0) / 1000);
+    frame((now - t0) / 1000);
   }
   function start() {
     if (running || isStatic) return;

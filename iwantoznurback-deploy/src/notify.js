@@ -15,6 +15,37 @@ export function initNotify({ words, initial }) {
   const input = $('notifyEmail');
   const send = $('notifySend');
   const note = $('notifyNote');
+  const touchLayout = window.matchMedia('(pointer: coarse), (max-width: 680px)');
+  const close = document.createElement('button');
+  close.type = 'button';
+  close.className = 'notify-close';
+  close.textContent = '×';
+  form.append(close);
+  input.enterKeyHint = 'send';
+
+  // A phone's keyboard changes the visual viewport, not necessarily the layout viewport.
+  // Keep the compact form inside the visible area without resizing the whole 3D scene.
+  const visual = window.visualViewport;
+  let viewportFrame = 0;
+  function positionForm() {
+    viewportFrame = 0;
+    if (!touchLayout.matches || !['open', 'sending'].includes(state)) return;
+    const height = visual?.height || window.innerHeight;
+    const width = visual?.width || window.innerWidth;
+    root.style.setProperty('--notify-view-height', `${height}px`);
+    root.style.setProperty('--notify-view-width', `${width}px`);
+    root.style.setProperty('--notify-view-bottom', `${(visual?.offsetTop || 0) + height}px`);
+    root.style.setProperty('--notify-view-center', `${(visual?.offsetLeft || 0) + width / 2}px`);
+  }
+  function queuePosition() {
+    if (!viewportFrame && touchLayout.matches && ['open', 'sending'].includes(state)) {
+      viewportFrame = requestAnimationFrame(positionForm);
+    }
+  }
+  visual?.addEventListener('resize', queuePosition, { passive: true });
+  visual?.addEventListener('scroll', queuePosition, { passive: true });
+  window.addEventListener('resize', queuePosition, { passive: true });
+  touchLayout.addEventListener?.('change', queuePosition);
 
   let state = initial?.state || 'idle';
   let problem = ''; // key of the message shown under the field, if any
@@ -28,12 +59,16 @@ export function initNotify({ words, initial }) {
     $('notifyLabel').textContent = w.placeholder;
     input.placeholder = w.placeholder;
     send.textContent = state === 'sending' ? w.sending : w.send;
-    input.disabled = send.disabled = state === 'sending';
+    send.disabled = close.disabled = state === 'sending';
+    input.readOnly = state === 'sending';
+    close.setAttribute('aria-label', ({ en: 'Close notification form', tr: 'Bildirim formunu kapat', es: 'Cerrar el formulario' })[document.documentElement.lang] || 'Close notification form');
 
     const showButton = state === 'idle' || state === 'leave';
     const showForm = state === 'open' || state === 'sending';
     open.hidden = !showButton;
     form.hidden = !showForm;
+    document.body.classList.toggle('notify-editing', showForm);
+    if (showForm) positionForm();
 
     const messages = {
       idle: '',
@@ -68,6 +103,7 @@ export function initNotify({ words, initial }) {
 
   open.addEventListener('click', async () => {
     problem = '';
+    root.classList.add('has-interacted');
     if (state === 'leave') {
       // Asked for from an unsubscribe link: this press is the confirmation.
       open.disabled = true;
@@ -83,6 +119,7 @@ export function initNotify({ words, initial }) {
     }
     state = 'open';
     render();
+    // Focus synchronously, while the trusted tap still allows the iOS keyboard to open.
     input.focus({ preventScroll: true });
   });
 
@@ -96,6 +133,9 @@ export function initNotify({ words, initial }) {
     }
     problem = '';
     state = 'sending';
+    // Dismiss the keyboard only after a valid submission. Do not disable the focused
+    // field mid-keystroke or try to open the keyboard from an asynchronous response.
+    input.blur();
     render();
     try {
       const result = await post('/api/subscribe', {
@@ -115,7 +155,7 @@ export function initNotify({ words, initial }) {
       problem = 'failed';
     }
     render();
-    if (state === 'open') input.focus({ preventScroll: true });
+    if (state === 'open' && !touchLayout.matches) input.focus({ preventScroll: true });
   });
 
   // A complaint about the address goes away as soon as it is being corrected.
@@ -126,23 +166,21 @@ export function initNotify({ words, initial }) {
     }
   });
 
-  // Escape, or leaving the field empty, folds it away again.
-  input.addEventListener('keydown', (event) => {
+  // A transient keyboard/autofill blur must never close the form. Closing is explicit.
+  function closeForm() {
+    if (state !== 'open') return;
+    input.blur();
+    state = 'idle';
+    problem = '';
+    render();
+    if (!touchLayout.matches) open.focus({ preventScroll: true });
+  }
+  close.addEventListener('click', closeForm);
+  form.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') {
-      state = 'idle';
-      problem = '';
-      render();
-      open.focus({ preventScroll: true });
+      event.preventDefault();
+      closeForm();
     }
-  });
-  form.addEventListener('focusout', () => {
-    setTimeout(() => {
-      if (state === 'open' && !input.value && !form.contains(document.activeElement)) {
-        state = 'idle';
-        problem = '';
-        render();
-      }
-    }, 120);
   });
 
   render();
